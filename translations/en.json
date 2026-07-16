@@ -1,0 +1,8 @@
+{
+  "app": {
+    "name": "Patient Appointment Booking",
+    "short_description": "Book medical appointments for patients directly from Zendesk tickets",
+    "long_description": "Enable support agents to efficiently book medical appointments (GP, Dental, Mental Health, Physiotherapy, Optician) by searching treatments, filtering by region, and automatically populating bookings with ticket requester details. Booking confirmation is automatically added as an internal note.",
+    "installation_instructions": "1. Install the app from your Zendesk Apps marketplace\n2. The app will appear in the ticket sidebar\n3. No configuration needed - works out of the box with mock data\n4. For production use, connect to your appointment booking backend API"
+  }
+}
