@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1, maximum-scale=1"
+    />
+
+    <script>
+      window.onerror = function(message, source, lineno, colno, error) {
+        console.log({error});
+        window.parent.postMessage({
+          type: 'iframe-error',
+          error: error?.toString(),
+          stack: error?.stack,
+          message,
+          source,
+          lineno,
+          colno
+        }, '*');
+        return false;
+      };
+
+      // Also catch unhandled promise rejections
+      window.addEventListener('unhandledrejection', function(event) {
+        window.parent.postMessage({
+          type: 'iframe-error',
+          error: event.reason?.toString(),
+          stack: event.reason?.stack
+        }, '*');
+      });
+
+      // Forward console.error calls to the parent so the test-app runner can surface them.
+      // The original console.error is still invoked so the iframe's own devtools are unaffected.
+      (function () {
+        try {
+          var originalConsoleError = console.error.bind(console);
+          console.error = function () {
+            try {
+              var serialized = Array.prototype.slice.call(arguments).map(function (arg) {
+                if (arg instanceof Error) {
+                  return { name: arg.name, message: arg.message, stack: arg.stack };
+                }
+                if (typeof arg === 'string') {
+                  return arg;
+                }
+                try {
+                  return JSON.parse(JSON.stringify(arg));
+                } catch (_e) {
+                  return String(arg);
+                }
+              });
+              window.parent.postMessage({
+                type: 'iframe-console',
+                level: 'error',
+                args: serialized
+              }, '*');
+            } catch (_err) {
+              // Swallow serialization/postMessage errors so we never break the app.
+            }
+            return originalConsoleError.apply(console, arguments);
+          };
+        } catch (_e) {
+          // If we cannot wrap console.error for some reason, leave it as-is.
+        }
+      })();
+    </script>
+
+    <style>
+        html {
+          --tw-bg-opacity: 1;
+          --tw-text-opacity: 1;
+          font-feature-settings: "kern", "kern";
+          background-color: #fff;
+          box-sizing: border-box;
+          overflow-y: auto!important;
+          color: #293239;
+          font-family: system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen-Sans, Ubuntu, Cantarell, Helvetica Neue, Arial, sans-serif;
+          font-kerning: normal;
+          font-size: 14px;
+          line-height: 20px;
+          min-height: 100%;
+      }
+
+      *,:after,:before{
+      	box-sizing:border-box;
+      }
+
+      html{
+      	font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji;
+      	line-height:1.15;
+      	-webkit-text-size-adjust:100%;
+      	-moz-tab-size:4;
+      	  -o-tab-size:4;
+      	     tab-size:4;
+      }
+
+      body{
+      	margin:0;
+      }
+
+      b,strong{
+      	font-weight:bolder;
+      }
+
+      code,kbd,pre,samp{
+      	font-family:ui-monospace,SFMono-Regular,Consolas,Liberation Mono,Menlo,monospace;
+      	font-size:1em;
+      }
+
+      small{
+      	font-size:80%;
+      }
+
+      sub,sup{
+      	font-size:75%;
+      	line-height:0;
+      	position:relative;
+      	vertical-align:baseline;
+      }
+
+      sub{
+      	bottom:-.25em;
+      }
+
+      sup{
+      	top:-.5em;
+      }
+
+      table{
+      	border-color:currentcolor;
+      }
+
+      button,input,optgroup,select,textarea{
+      	font-family:inherit;
+      	font-size:100%;
+      	line-height:1.15;
+      	margin:0;
+      }
+
+      [type=button],[type=reset],[type=submit],button{
+      	-webkit-appearance:button;
+      }
+
+      legend{
+      	padding:0;
+      }
+
+      progress{
+      	vertical-align:baseline;
+      }
+
+      ::-webkit-inner-spin-button,::-webkit-outer-spin-button{
+      	height:auto;
+      }
+
+      [type=search]{
+      	-webkit-appearance:textfield;
+      	outline-offset:-2px;
+      }
+
+      ::-webkit-search-decoration{
+      	-webkit-appearance:none;
+      }
+
+      ::-webkit-file-upload-button{
+      	-webkit-appearance:button;
+      	font:inherit;
+      }
+
+      summary{
+      	display:list-item;
+      }
+
+      /* Additional normalization (kept distinct from initial block for clarity) */
+      html {
+      	background-color: #fff;
+      	min-height: 100%;
+      	box-sizing: border-box;
+      	overflow-y: scroll;
+      	line-height: 20px;
+      	color: #293239;
+      	font-feature-settings: "kern", "kern";
+      	font-kerning: normal;
+      	font-family: system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",Arial,sans-serif;
+      	font-size: 14px;
+      }
+
+      * {
+      	font-weight: inherit;
+      }
+
+      *,:after,:before {
+      	box-sizing: inherit;
+      }
+
+      a {
+      	color: #1f73b7;
+      }
+
+      b {
+      	font-weight: 600;
+      }
+
+      button {
+      	cursor: pointer;
+      	padding: 0;
+      }
+
+      button,input,optgroup,select,textarea {
+      	line-height: inherit;
+      	font-family: inherit;
+      }
+
+      code {
+      	font-size: .95em;
+      }
+
+      code,kbd,pre,samp {
+      	font-family: SFMono-Regular,Consolas,Liberation Mono,Menlo,Courier,monospace;
+      }
+
+      em {
+      	font-style: inherit;
+      }
+
+      fieldset,iframe {
+      	border-width: 0;
+      }
+
+      h1,h2,h3,h4,h5,h6 {
+      	font-size: inherit;
+      }
+
+      blockquote,dd,dl,fieldset,figure,h1,h2,h3,h4,h5,h6,hr,ol,p,pre,ul {
+      	margin: 0;
+      	padding: 0;
+      }
+
+      hr {
+      	border: none;
+      	border-top: 1px solid;
+      	border-color: #d8dcde;
+      }
+
+      ins,u {
+      	text-decoration-line: none;
+      }
+
+      ol,ul {
+      	list-style-type: none;
+      }
+
+      img {
+      	max-width: 100%;
+      }
+
+      strong {
+      	font-weight: inherit;
+      }
+
+      svg {
+      	max-height: 100%;
+      }
+
+      [tabindex="-1"]:focus {
+      	outline: none !important;
+      }
+    </style>
+
+    <title>Zendesk App Builder</title>
+    <script type="importmap">
+      {"imports":{"react":"https://static.zdassets.com/app_builder/react@18.js","react-dom":"https://static.zdassets.com/app_builder/react-dom@18.js","react-dom/client":"https://static.zdassets.com/app_builder/react-dom@18/client.js","styled-components":"https://static.zdassets.com/app_builder/styled-components@6.x.js","pdfjs-dist":"https://static.zdassets.com/app_builder/pdfjs-dist@4.10.38.js","tesseract.js":"https://static.zdassets.com/app_builder/tesseract.js@6.0.0.js","@zendeskgarden/react-theming":"https://static.zdassets.com/app_builder/@zendeskgarden/react-theming@9.x.js","@zendeskgarden/react-buttons":"https://static.zdassets.com/app_builder/@zendeskgarden/react-buttons@9.x.js","@zendeskgarden/react-grid":"https://static.zdassets.com/app_builder/@zendeskgarden/react-grid@9.x.js","@zendeskgarden/react-forms":"https://static.zdassets.com/app_builder/@zendeskgarden/react-forms@9.x.js","@zendeskgarden/react-tables":"https://static.zdassets.com/app_builder/@zendeskgarden/react-tables@9.x.js","@zendeskgarden/react-typography":"https://static.zdassets.com/app_builder/@zendeskgarden/react-typography@9.x.js","@zendeskgarden/react-loaders":"https://static.zdassets.com/app_builder/@zendeskgarden/react-loaders@9.x.js","@zendeskgarden/react-tags":"https://static.zdassets.com/app_builder/@zendeskgarden/react-tags@9.x.js","@zendeskgarden/react-tabs":"https://static.zdassets.com/app_builder/@zendeskgarden/react-tabs@9.x.js","@zendeskgarden/react-accordions":"https://static.zdassets.com/app_builder/@zendeskgarden/react-accordions@9.x.js","@zendeskgarden/react-tooltips":"https://static.zdassets.com/app_builder/@zendeskgarden/react-tooltips@9.x.js","@zendeskgarden/react-modals":"https://static.zdassets.com/app_builder/@zendeskgarden/react-modals@9.x.js","@zendeskgarden/react-notifications":"https://static.zdassets.com/app_builder/@zendeskgarden/react-notifications@9.x.js","@zendeskgarden/react-pagination":"https://static.zdassets.com/app_builder/@zendeskgarden/react-pagination@9.x.js","@zendeskgarden/react-dropdowns":"https://static.zdassets.com/app_builder/@zendeskgarden/react-dropdowns@9.x.js","@zendeskgarden/react-avatars":"https://static.zdassets.com/app_builder/@zendeskgarden/react-avatars@9.x.js","@zendeskgarden/react-breadcrumbs":"https://static.zdassets.com/app_builder/@zendeskgarden/react-breadcrumbs@9.x.js","@zendeskgarden/react-chrome":"https://static.zdassets.com/app_builder/@zendeskgarden/react-chrome@9.x.js","@zendeskgarden/react-colorpickers":"https://static.zdassets.com/app_builder/@zendeskgarden/react-colorpickers@9.x.js","@zendeskgarden/react-datepickers":"https://static.zdassets.com/app_builder/@zendeskgarden/react-datepickers@9.x.js","@zendeskgarden/react-draggable":"https://static.zdassets.com/app_builder/@zendeskgarden/react-draggable@9.x.js","recharts":"https://static.zdassets.com/app_builder/recharts@3.2.1.js"}}
+    </script>
+    <script
+      type="text/javascript"
+      src="https://static.zdassets.com/zendesk_app_framework_sdk/2.0/zaf_sdk.min.js"
+    ></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/javascript">
+      window.zafClient = ZAFClient.init();
+
+      window?.zafClient?.invoke('resize', { width: '100%', height: '550px' });
+    </script>
+
+    <script type="module">
+          var __defProp = Object.defineProperty;
+      var __defProps = Object.defineProperties;
+      var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+      var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+      var __hasOwnProp = Object.prototype.hasOwnProperty;
+      var __propIsEnum = Object.prototype.propertyIsEnumerable;
+      var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+      var __spreadValues = (a, b) => {
+        for (var prop in b || (b = {}))
+          if (__hasOwnProp.call(b, prop))
+            __defNormalProp(a, prop, b[prop]);
+        if (__getOwnPropSymbols)
+          for (var prop of __getOwnPropSymbols(b)) {
+            if (__propIsEnum.call(b, prop))
+              __defNormalProp(a, prop, b[prop]);
+          }
+        return a;
+      };
+      var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+      var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+      var __async = (__this, __arguments, generator) => {
+        return new Promise((resolve, reject) => {
+          var fulfilled = (value) => {
+            try {
+              step(generator.next(value));
+            } catch (e) {
+              reject(e);
+            }
+          };
+          var rejected = (value) => {
+            try {
+              step(generator.throw(value));
+            } catch (e) {
+              reject(e);
+            }
+          };
+          var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+          step((generator = generator.apply(__this, __arguments)).next());
+        });
+      };
+
+      // vfs:index.jsx
+      import { createRoot } from "react-dom/client";
+      import React6, { useState as useState4, useEffect as useEffect2 } from "react";
+      import styled2 from "styled-components";
+      import { ThemeProvider, DEFAULT_THEME, getColor as getColor2 } from "@zendeskgarden/react-theming";
+
+      // vfs:App.jsx
+      import React5, { useState as useState3, useEffect } from "react";
+      import { Button as Button2 } from "@zendeskgarden/react-buttons";
+
+      // vfs:components/FilterPanel.jsx
+      import React, { useState } from "react";
+      import { Field, Input, Select, MediaInput } from "@zendeskgarden/react-forms";
+
+      // vfs:constants.js
+      var SERVICE_TYPES = [
+        { value: "all", label: "All Services" },
+        { value: "gp", label: "GP (General Practice)" },
+        { value: "dental", label: "Dental" },
+        { value: "mental", label: "Mental Health" },
+        { value: "physio", label: "Physiotherapy" },
+        { value: "optician", label: "Optician" }
+      ];
+      var REGIONS = [
+        { value: "all", label: "All Regions" },
+        { value: "helsinki", label: "Helsinki" },
+        { value: "espoo", label: "Espoo" },
+        { value: "tampere", label: "Tampere" },
+        { value: "turku", label: "Turku" },
+        { value: "oulu", label: "Oulu" },
+        { value: "jyvaskyla", label: "Jyvaskyla" }
+      ];
+      var SERVICE_COLORS = {
+        gp: { bg: "#dbeafe", text: "#1e40af", border: "#93c5fd", cardBg: "#eff6ff" },
+        dental: { bg: "#fef9c3", text: "#854d0e", border: "#fde047", cardBg: "#fefce8" },
+        mental: { bg: "#ede9fe", text: "#5b21b6", border: "#c4b5fd", cardBg: "#f5f3ff" },
+        physio: { bg: "#dcfce7", text: "#166534", border: "#86efac", cardBg: "#f0fdf4" },
+        optician: { bg: "#ffedd5", text: "#9a3412", border: "#fdba74", cardBg: "#fff7ed" }
+      };
+      var MOCK_APPOINTMENTS = [
+        // --- June 30 (tomorrow / same-day) — slots from 16:00 onwards ---
+        {
+          id: "apt-001",
+          service: "gp",
+          serviceName: "GP (General Practice)",
+          treatment: "Urgent Same-Day Symptom Assessment",
+          provider: "Dr. Matti Virtanen",
+          specialty: "General Practitioner",
+          region: "helsinki",
+          regionName: "Helsinki",
+          clinic: "Helsinki Medical Centre",
+          date: "2025-06-30",
+          time: "16:00",
+          duration: 15,
+          available: true
+        },
+        {
+          id: "apt-002",
+          service: "dental",
+          serviceName: "Dental",
+          treatment: "Routine Check-up & Clean",
+          provider: "Dr. Liisa Nieminen",
+          specialty: "General Dentist",
+          region: "helsinki",
+          regionName: "Helsinki",
+          clinic: "Helsinki Smile Dental",
+          date: "2025-06-30",
+          time: "16:00",
+          duration: 30,
+          available: true
+        },
+        {
+          id: "apt-003",
+          service: "mental",
+          serviceName: "Mental Health",
+          treatment: "CBT Session",
+          provider: "Dr. Riitta Laine",
+          specialty: "Cognitive Behavioural Therapist",
+          region: "helsinki",
+          regionName: "Helsinki",
+          clinic: "Helsinki Mind Therapy Centre",
+          date: "2025-06-30",
+          time: "16:00",
+          duration: 50,
+          available: true
+        },
+        {
+          id: "apt-004",
+          service: "physio",
+          serviceName: "Physiotherapy",
+          treatment: "Back Pain Assessment",
+          provider: "Timo Hämäläinen",
+          specialty: "Musculoskeletal Physiotherapist",
+          region: "espoo",
+          regionName: "Espoo",
+          clinic: "Espoo Active Physio",
+          date: "2025-06-30",
+          time: "16:30",
+          duration: 45,
+          available: true
+        },
+        {
+          id: "apt-005",
+          service: "gp",
+          serviceName: "GP (General Practice)",
+          treatment: "Urgent Same-Day Symptom Assessment",
+          provider: "Dr. Aino Makinen",
+          specialty: "General Practitioner",
+          region: "tampere",
+          regionName: "Tampere",
+          clinic: "Tampere Central Practice",
+          date: "2025-06-30",
+          time: "16:30",
+          duration: 15,
+          available: true
+        },
+        {
+          id: "apt-006",
+          service: "optician",
+          serviceName: "Optician",
+          treatment: "Eye Test",
+          provider: "Dr. Eeva Koskinen",
+          specialty: "Optometrist",
+          region: "turku",
+          regionName: "Turku",
+          clinic: "Turku Clear Vision",
+          date: "2025-06-30",
+          time: "16:30",
+          duration: 40,
+          available: true
+        },
+        {
+          id: "apt-007",
+          service: "dental",
+          serviceName: "Dental",
+          treatment: "Teeth Whitening",
+          provider: "Dr. Sari Heikkinen",
+          specialty: "Cosmetic Dentist",
+          region: "espoo",
+          regionName: "Espoo",
+          clinic: "Espoo Dental Centre",
+          date: "2025-06-30",
+          time: "17:00",
+          duration: 30,
+          available: true
+        },
+        {
+          id: "apt-008",
+          service: "gp",
+          serviceName: "GP (General Practice)",
+          treatment: "Standard GP Assessment",
+          provider: "Dr. Juhani Korhonen",
+          specialty: "General Practitioner",
+          region: "oulu",
+          regionName: "Oulu",
+          clinic: "Oulu Central Surgery",
+          date: "2025-06-30",
+          time: "17:00",
+          duration: 15,
+          available: true
+        },
+        {
+          id: "apt-009",
+          service: "mental",
+          serviceName: "Mental Health",
+          treatment: "Stress Management",
+          provider: "Dr. Ville Tuominen",
+          specialty: "Counsellor",
+          region: "jyvaskyla",
+          regionName: "Jyvaskyla",
+          clinic: "Jyvaskyla Calm Mind",
+          date: "2025-06-30",
+          time: "17:00",
+          duration: 50,
+          available: true
+        },
+        {
+          id: "apt-010",
+          service: "physio",
+          serviceName: "Physiotherapy",
+          treatment: "Sports Injury Rehab",
+          provider: "Kaisa Rantanen",
+          specialty: "Sports Physiotherapist",
+          region: "tampere",
+          regionName: "Tampere",
+          clinic: "Tampere SportsFit Physio",
+          date: "2025-06-30",
+          time: "17:30",
+          duration: 45,
+          available: true
+        },
+        {
+          id: "apt-011",
+          service: "optician",
+          serviceName: "Optician",
+          treatment: "Contact Lens Fitting",
+          provider: "Dr. Hannu Jarvinen",
+          specialty: "Optometrist",
+          region: "helsinki",
+          regionName: "Helsinki",
+          clinic: "Helsinki Eye Care",
+          date: "2025-06-30",
+          time: "17:30",
+          duration: 40,
+          available: true
+        },
+        {
+          id: "apt-012",
+          service: "gp",
+          serviceName: "GP (General Practice)",
+          treatment: "Urgent Same-Day Symptom Assessment",
+          provider: "Dr. Pirjo Lahtinen",
+          specialty: "General Practitioner",
+          region: "helsinki",
+          regionName: "Helsinki",
+          clinic: "Kamppi Health Clinic",
+          date: "2025-06-30",
+          time: "18:00",
+          duration: 15,
+          available: true
+        },
+        {
+          id: "apt-013",
+          service: "dental",
+          serviceName: "Dental",
+          treatment: "Tooth Extraction",
+          provider: "Dr. Pekka Leinonen",
+          specialty: "Oral Surgeon",
+          region: "turku",
+          regionName: "Turku",
+          clinic: "Turku Bright Smile Clinic",
+          date: "2025-06-30",
+          time: "18:00",
+          duration: 30,
+          available: true
+        },
+        // --- July 1 (day after tomorrow / within 12 hours) — full day slots ---
+        {
+          id: "apt-014",
+          service: "gp",
+          serviceName: "GP (General Practice)",
+          treatment: "Standard GP Assessment",
+          provider: "Dr. Matti Virtanen",
+          specialty: "General Practitioner",
+          region: "helsinki",
+          regionName: "Helsinki",
+          clinic: "Helsinki Medical Centre",
+          date: "2025-07-01",
+          time: "08:30",
+          duration: 15,
+          available: true
+        },
+        {
+          id: "apt-015",
+          service: "dental",
+          serviceName: "Dental",
+          treatment: "Routine Check-up & Clean",
+          provider: "Dr. Liisa Nieminen",
+          specialty: "General Dentist",
+          region: "espoo",
+          regionName: "Espoo",
+          clinic: "Espoo Dental Centre",
+          date: "2025-07-01",
+          time: "09:00",
+          duration: 30,
+          available: true
+        },
+        {
+          id: "apt-016",
+          service: "mental",
+          serviceName: "Mental Health",
+          treatment: "Anxiety Assessment",
+          provider: "Dr. Mikko Salonen",
+          specialty: "Psychiatrist",
+          region: "oulu",
+          regionName: "Oulu",
+          clinic: "Oulu Wellbeing Clinic",
+          date: "2025-07-01",
+          time: "09:00",
+          duration: 50,
+          available: true
+        },
+        {
+          id: "apt-017",
+          service: "physio",
+          serviceName: "Physiotherapy",
+          treatment: "Back Pain Assessment",
+          provider: "Timo Hämäläinen",
+          specialty: "Musculoskeletal Physiotherapist",
+          region: "helsinki",
+          regionName: "Helsinki",
+          clinic: "Helsinki Active Physio",
+          date: "2025-07-01",
+          time: "09:30",
+          duration: 45,
+          available: true
+        },
+        {
+          id: "apt-018",
+          service: "optician",
+          serviceName: "Optician",
+          treatment: "Eye Test",
+          provider: "Dr. Eeva Koskinen",
+          specialty: "Optometrist",
+          region: "tampere",
+          regionName: "Tampere",
+          clinic: "Tampere Vision Centre",
+          date: "2025-07-01",
+          time: "10:00",
+          duration: 40,
+          available: true
+        },
+        {
+          id: "apt-019",
+          service: "gp",
+          serviceName: "GP (General Practice)",
+          treatment: "Standard GP Assessment",
+          provider: "Dr. Aino Makinen",
+          specialty: "General Practitioner",
+          region: "tampere",
+          regionName: "Tampere",
+          clinic: "Tampere Central Practice",
+          date: "2025-07-01",
+          time: "10:30",
+          duration: 15,
+          available: true
+        },
+        {
+          id: "apt-020",
+          service: "mental",
+          serviceName: "Mental Health",
+          treatment: "Depression Counselling",
+          provider: "Dr. Tuija Makela",
+          specialty: "Clinical Psychologist",
+          region: "jyvaskyla",
+          regionName: "Jyvaskyla",
+          clinic: "Jyvaskyla Wellbeing Centre",
+          date: "2025-07-01",
+          time: "11:00",
+          duration: 50,
+          available: true
+        },
+        {
+          id: "apt-021",
+          service: "dental",
+          serviceName: "Dental",
+          treatment: "Teeth Whitening",
+          provider: "Dr. Sari Heikkinen",
+          specialty: "Cosmetic Dentist",
+          region: "turku",
+          regionName: "Turku",
+          clinic: "Turku Bright Smile Clinic",
+          date: "2025-07-01",
+          time: "11:30",
+          duration: 30,
+          available: true
+        },
+        {
+          id: "apt-022",
+          service: "physio",
+          serviceName: "Physiotherapy",
+          treatment: "Sports Injury Rehab",
+          provider: "Kaisa Rantanen",
+          specialty: "Sports Physiotherapist",
+          region: "espoo",
+          regionName: "Espoo",
+          clinic: "Espoo SportsFit Physio",
+          date: "2025-07-01",
+          time: "12:00",
+          duration: 45,
+          available: true
+        },
+        {
+          id: "apt-023",
+          service: "gp",
+          serviceName: "GP (General Practice)",
+          treatment: "Sick Note & Referral",
+          provider: "Dr. Juhani Korhonen",
+          specialty: "General Practitioner",
+          region: "oulu",
+          regionName: "Oulu",
+          clinic: "Oulu Central Surgery",
+          date: "2025-07-01",
+          time: "13:00",
+          duration: 15,
+          available: true
+        },
+        {
+          id: "apt-024",
+          service: "optician",
+          serviceName: "Optician",
+          treatment: "Contact Lens Fitting",
+          provider: "Dr. Hannu Jarvinen",
+          specialty: "Optometrist",
+          region: "helsinki",
+          regionName: "Helsinki",
+          clinic: "Helsinki Eye Care",
+          date: "2025-07-01",
+          time: "13:30",
+          duration: 40,
+          available: true
+        },
+        {
+          id: "apt-025",
+          service: "mental",
+          serviceName: "Mental Health",
+          treatment: "CBT Session",
+          provider: "Dr. Riitta Laine",
+          specialty: "Cognitive Behavioural Therapist",
+          region: "helsinki",
+          regionName: "Helsinki",
+          clinic: "Helsinki Mind Therapy Centre",
+          date: "2025-07-01",
+          time: "14:00",
+          duration: 50,
+          available: true
+        },
+        {
+          id: "apt-026",
+          service: "dental",
+          serviceName: "Dental",
+          treatment: "Tooth Extraction",
+          provider: "Dr. Pekka Leinonen",
+          specialty: "Oral Surgeon",
+          region: "helsinki",
+          regionName: "Helsinki",
+          clinic: "Helsinki Smile Dental",
+          date: "2025-07-01",
+          time: "14:30",
+          duration: 30,
+          available: true
+        },
+        {
+          id: "apt-027",
+          service: "gp",
+          serviceName: "GP (General Practice)",
+          treatment: "Annual Health Check",
+          provider: "Dr. Pirjo Lahtinen",
+          specialty: "General Practitioner",
+          region: "jyvaskyla",
+          regionName: "Jyvaskyla",
+          clinic: "Jyvaskyla Health Centre",
+          date: "2025-07-01",
+          time: "15:00",
+          duration: 15,
+          available: true
+        },
+        {
+          id: "apt-028",
+          service: "physio",
+          serviceName: "Physiotherapy",
+          treatment: "Post-Surgery Rehabilitation",
+          provider: "Timo Hämäläinen",
+          specialty: "Musculoskeletal Physiotherapist",
+          region: "turku",
+          regionName: "Turku",
+          clinic: "Turku Rehab Centre",
+          date: "2025-07-01",
+          time: "15:30",
+          duration: 45,
+          available: true
+        }
+      ];
+
+      // vfs:styles/AppStyles.js
+      import styled from "styled-components";
+      import { getColor } from "@zendeskgarden/react-theming";
+      var Container = styled.div`
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      `;
+      var SectionHeading = styled.h3`
+        margin: 0 0 8px 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: ${(p) => getColor({ theme: p.theme, variable: "foreground.default" })};
+      `;
+      var FilterRow = styled.div`
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      `;
+      var FilterContainer = styled.div`
+        background: #f0f4ff;
+        border-radius: 6px;
+        padding: 10px;
+      `;
+      var FilterToggle = styled.button`
+        all: unset;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        cursor: pointer;
+        padding: 0;
+        margin-bottom: ${(p) => p.isOpen ? "8px" : "0"};
+      `;
+      var FilterToggleLabel = styled.span`
+        font-size: 14px;
+        font-weight: 600;
+        color: ${(p) => getColor({ theme: p.theme, variable: "foreground.default" })};
+      `;
+      var FilterToggleChevron = styled.span`
+        font-size: 10px;
+        color: ${(p) => getColor({ theme: p.theme, variable: "foreground.subtle" })};
+        transition: transform 0.15s;
+        transform: ${(p) => p.isOpen ? "rotate(180deg)" : "rotate(0deg)"};
+        display: inline-block;
+      `;
+      var SlotCard = styled.div`
+        border: 1px solid ${(p) => p.isSelected ? p.serviceColor ? p.serviceColor.border : getColor({ theme: p.theme, variable: "border.primaryEmphasis" }) : getColor({ theme: p.theme, variable: "border.default" })};
+        border-left: ${(p) => p.isSelected ? "3px solid " + (p.serviceColor ? p.serviceColor.border : "#3b82f6") : "1px solid " + getColor({ theme: p.theme, variable: "border.default" })};
+        border-radius: 6px;
+        padding: 10px 12px;
+        cursor: ${(p) => p.isStatic ? "default" : "pointer"};
+        transition: border-color 0.15s, background 0.15s;
+        background: ${(p) => p.isSelected ? p.serviceColor ? p.serviceColor.cardBg : "#eff6ff" : p.serviceColor ? p.serviceColor.cardBg : "transparent"};
+
+        &:hover {
+          border-color: ${(p) => p.isStatic ? p.serviceColor ? p.serviceColor.border : getColor({ theme: p.theme, variable: "border.default" }) : p.serviceColor ? p.serviceColor.border : getColor({ theme: p.theme, variable: "border.primaryEmphasis" })};
+        }
+      `;
+      var SlotHeader = styled.div`
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 6px;
+        gap: 8px;
+      `;
+      var SlotDateTime = styled.div`
+        font-size: 13px;
+        font-weight: 700;
+        color: ${(p) => getColor({ theme: p.theme, variable: "foreground.default" })};
+        margin-bottom: 4px;
+      `;
+      var SlotTitle = styled.div`
+        font-size: 13px;
+        font-weight: 600;
+        color: ${(p) => getColor({ theme: p.theme, variable: "foreground.default" })};
+      `;
+      var SlotMeta = styled.div`
+        font-size: 11px;
+        color: ${(p) => getColor({ theme: p.theme, variable: "foreground.subtle" })};
+        margin-top: 2px;
+      `;
+      var SlotServiceBadge = styled.span`
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 10px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        background: ${(p) => p.bgColor || "#eee"};
+        color: ${(p) => p.textColor || "#333"};
+        border: 1px solid ${(p) => p.borderColor || "#ccc"};
+      `;
+      var SlotDurationBadge = styled.span`
+        font-size: 10px;
+        font-weight: 500;
+        padding: 2px 6px;
+        border-radius: 10px;
+        white-space: nowrap;
+        background: ${(p) => getColor({ theme: p.theme, variable: "background.subtle" })};
+        color: ${(p) => getColor({ theme: p.theme, variable: "foreground.subtle" })};
+        border: 1px solid ${(p) => getColor({ theme: p.theme, variable: "border.default" })};
+      `;
+      var SlotBadgeRow = styled.div`
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      `;
+      var SlotList = styled.div`
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      `;
+      var EmptyState = styled.div`
+        text-align: center;
+        padding: 24px 12px;
+        color: ${(p) => getColor({ theme: p.theme, variable: "foreground.subtle" })};
+        font-size: 13px;
+      `;
+      var PatientSection = styled.div`
+        border-left: 3px solid #60a5fa;
+        border-radius: 0 6px 6px 0;
+        padding: 10px 12px;
+        background: #eff6ff;
+      `;
+      var PatientRow = styled.div`
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 4px;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      `;
+      var PatientLabel = styled.span`
+        font-size: 11px;
+        color: #1e40af;
+        font-weight: 500;
+      `;
+      var PatientValue = styled.span`
+        font-size: 12px;
+        color: #1e3a8a;
+        font-weight: 500;
+        text-align: right;
+        max-width: 60%;
+        word-break: break-word;
+      `;
+      var Divider = styled.hr`
+        border: none;
+        border-top: 1px solid ${(p) => getColor({ theme: p.theme, variable: "border.default" })};
+        margin: 4px 0;
+      `;
+      var ResultCount = styled.div`
+        font-size: 11px;
+        color: ${(p) => getColor({ theme: p.theme, variable: "foreground.subtle" })};
+        margin-bottom: 6px;
+      `;
+      var SuccessBanner = styled.div`
+        border: 1px solid #86efac;
+        border-radius: 6px;
+        padding: 12px;
+        background: #dcfce7;
+      `;
+      var SuccessTitle = styled.div`
+        font-size: 13px;
+        font-weight: 600;
+        color: #166534;
+        margin-bottom: 6px;
+      `;
+      var SuccessDetail = styled.div`
+        font-size: 12px;
+        color: #14532d;
+        margin-top: 2px;
+      `;
+      var SuccessRef = styled.div`
+        font-size: 11px;
+        color: #166534;
+        margin-top: 6px;
+        font-family: monospace;
+      `;
+      var StepIndicator = styled.div`
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+      `;
+      var StepBack = styled.button`
+        all: unset;
+        cursor: pointer;
+        font-size: 12px;
+        color: ${(p) => getColor({ theme: p.theme, variable: "foreground.primary" })};
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      `;
+      var StepLabel = styled.span`
+        font-size: 12px;
+        color: ${(p) => getColor({ theme: p.theme, variable: "foreground.subtle" })};
+      `;
+      var StickyBookBar = styled.div`
+        position: sticky;
+        bottom: 0;
+        padding: 8px 0 0 0;
+        background: #eff6ff;
+        border-top: 1px solid #bfdbfe;
+        margin: 0 -12px;
+        padding: 8px 12px 0;
+      `;
+      var ButtonRow = styled.div`
+        display: flex;
+        gap: 8px;
+      `;
+
+      // vfs:components/FilterPanel.jsx
+      function FilterPanel({ service, region, searchTerm, onServiceChange, onRegionChange, onSearchChange }) {
+        const [isOpen, setIsOpen] = useState(true);
+        const hasActiveFilters = service !== "all" || region !== "all" || searchTerm.trim() !== "";
+        return React.createElement(FilterContainer, null, React.createElement(
+          FilterToggle,
+          {
+            isOpen,
+            onClick: () => setIsOpen((o) => !o),
+            "aria-expanded": isOpen,
+            "aria-label": "Toggle appointment filters"
+          },
+          React.createElement(FilterToggleLabel, null, "Find Appointments", hasActiveFilters && !isOpen ? " (filtered)" : ""),
+          React.createElement(FilterToggleChevron, { isOpen, "aria-hidden": "true" }, "▼")
+        ), isOpen && React.createElement(FilterRow, null, React.createElement(Field, null, React.createElement(Field.Label, null, "Search treatments"), React.createElement(
+          MediaInput,
+          {
+            isCompact: true,
+            placeholder: "e.g. back pain, CBT, eye test...",
+            value: searchTerm,
+            onChange: (e) => onSearchChange(e.target.value),
+            end: searchTerm ? React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: () => onSearchChange(""),
+                "aria-label": "Clear search",
+                style: { all: "unset", cursor: "pointer", display: "flex", alignItems: "center" }
+              },
+              React.createElement("span", { "aria-hidden": "true", style: { fontSize: 12, lineHeight: 1 } }, "✕")
+            ) : null
+          }
+        )), React.createElement(Field, null, React.createElement(Field.Label, null, "Service type"), React.createElement(
+          Select,
+          {
+            isCompact: true,
+            value: service,
+            onChange: (e) => onServiceChange(e.target.value)
+          },
+          SERVICE_TYPES.map((s) => React.createElement("option", { key: s.value, value: s.value }, s.label))
+        )), React.createElement(Field, null, React.createElement(Field.Label, null, "Region"), React.createElement(
+          Select,
+          {
+            isCompact: true,
+            value: region,
+            onChange: (e) => onRegionChange(e.target.value)
+          },
+          REGIONS.map((r) => React.createElement("option", { key: r.value, value: r.value }, r.label))
+        ))));
+      }
+
+      // vfs:components/AppointmentSlots.jsx
+      import React2 from "react";
+      import { useTheme } from "styled-components";
+      import { Spinner } from "@zendeskgarden/react-loaders";
+
+      // vfs:utils/appointmentUtils.js
+      function filterAppointments({ service, region, searchTerm }) {
+        const results = MOCK_APPOINTMENTS.filter((apt) => {
+          const matchesService = !service || service === "all" || apt.service === service;
+          const matchesRegion = !region || region === "all" || apt.region === region;
+          const matchesSearch = !searchTerm || searchTerm.trim() === "" || apt.treatment.toLowerCase().includes(searchTerm.toLowerCase()) || apt.provider.toLowerCase().includes(searchTerm.toLowerCase()) || apt.specialty.toLowerCase().includes(searchTerm.toLowerCase()) || apt.clinic.toLowerCase().includes(searchTerm.toLowerCase()) || apt.serviceName.toLowerCase().includes(searchTerm.toLowerCase());
+          return matchesService && matchesRegion && matchesSearch;
+        });
+        return results.slice().sort((a, b) => {
+          const dateCompare = a.date.localeCompare(b.date);
+          if (dateCompare !== 0) return dateCompare;
+          return a.time.localeCompare(b.time);
+        });
+      }
+      function formatDate(dateStr) {
+        const date = /* @__PURE__ */ new Date(dateStr + "T00:00:00");
+        return date.toLocaleDateString("fi-FI", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+      }
+      function formatTime(timeStr) {
+        const [hours, minutes] = timeStr.split(":");
+        const h = parseInt(hours, 10);
+        const ampm = h >= 12 ? "PM" : "AM";
+        const displayH = h % 12 === 0 ? 12 : h % 12;
+        return `${displayH}:${minutes} ${ampm}`;
+      }
+      function buildInternalNote(appointment, requester) {
+        const bookedAt = (/* @__PURE__ */ new Date()).toLocaleString("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        return `--- APPOINTMENT BOOKED ---
+
+      Patient: ${requester.name || "Unknown"}
+      Email: ${requester.email || "N/A"}
+
+      Appointment Details:
+      - Service: ${appointment.serviceName}
+      - Treatment: ${appointment.treatment}
+      - Provider: ${appointment.provider} (${appointment.specialty})
+      - Clinic: ${appointment.clinic}
+      - Region: ${appointment.regionName}
+      - Date: ${formatDate(appointment.date)}
+      - Time: ${formatTime(appointment.time)}
+      - Duration: ${appointment.duration} minutes
+
+      Booked by agent on: ${bookedAt}
+      Appointment Reference: ${appointment.id.toUpperCase()}
+
+      ---`;
+      }
+
+      // vfs:components/AppointmentSlots.jsx
+      function AppointmentSlots({ slots, selectedSlot, onSelectSlot, loading }) {
+        const theme = useTheme();
+        if (loading) {
+          return React2.createElement("div", { style: { display: "flex", justifyContent: "center", padding: "24px" } }, React2.createElement(Spinner, { size: 24, "aria-label": "Loading appointments" }));
+        }
+        return React2.createElement("div", null, React2.createElement(SectionHeading, { theme }, "Available Slots"), React2.createElement(ResultCount, { theme }, slots.length, " slot", slots.length !== 1 ? "s" : "", " found, sorted by earliest date"), slots.length === 0 ? React2.createElement(EmptyState, { theme }, "No available slots match your filters.", React2.createElement("br", null), "Try adjusting the service type, region, or search term.") : React2.createElement(SlotList, null, slots.map((slot) => {
+          const colors = SERVICE_COLORS[slot.service] || {};
+          const isSelected = selectedSlot && selectedSlot.id === slot.id;
+          return React2.createElement(
+            SlotCard,
+            {
+              key: slot.id,
+              theme,
+              isSelected,
+              serviceColor: colors,
+              onClick: () => onSelectSlot(slot),
+              role: "button",
+              tabIndex: 0,
+              onKeyDown: (e) => e.key === "Enter" && onSelectSlot(slot),
+              "aria-pressed": isSelected
+            },
+            React2.createElement(SlotHeader, { theme }, React2.createElement(SlotTitle, { theme }, slot.treatment), React2.createElement(
+              SlotServiceBadge,
+              {
+                bgColor: colors.bg,
+                textColor: colors.text,
+                borderColor: colors.border
+              },
+              slot.serviceName
+            )),
+            React2.createElement(SlotDateTime, { theme }, formatDate(slot.date), " • ", formatTime(slot.time)),
+            React2.createElement(SlotMeta, { theme }, slot.provider, " • ", slot.specialty),
+            React2.createElement(SlotMeta, { theme }, slot.clinic, " • ", slot.regionName),
+            React2.createElement(SlotBadgeRow, null, React2.createElement(SlotDurationBadge, { theme }, slot.duration, " min"))
+          );
+        })));
+      }
+
+      // vfs:components/PatientDetails.jsx
+      import React3 from "react";
+      import { useTheme as useTheme2 } from "styled-components";
+      function PatientDetails({ requester }) {
+        const theme = useTheme2();
+        return React3.createElement("div", null, React3.createElement(SectionHeading, { theme }, "Patient Details"), React3.createElement(PatientSection, { theme }, React3.createElement(PatientRow, { theme }, React3.createElement(PatientLabel, { theme }, "Name"), React3.createElement(PatientValue, { theme }, requester.name || "Not available")), React3.createElement(PatientRow, { theme }, React3.createElement(PatientLabel, { theme }, "Email"), React3.createElement(PatientValue, { theme }, requester.email || "Not available")), requester.phone && React3.createElement(PatientRow, { theme }, React3.createElement(PatientLabel, { theme }, "Phone"), React3.createElement(PatientValue, { theme }, requester.phone))));
+      }
+
+      // vfs:components/BookingConfirmation.jsx
+      import React4, { useState as useState2 } from "react";
+      import { useTheme as useTheme3 } from "styled-components";
+      import { Button } from "@zendeskgarden/react-buttons";
+      import { Alert } from "@zendeskgarden/react-notifications";
+      function BookingConfirmation({ selectedSlot, requester, onBook, onCancel, booking, bookingError }) {
+        const theme = useTheme3();
+        const [isBooking, setIsBooking] = useState2(false);
+        const handleConfirm = () => __async(this, null, function* () {
+          setIsBooking(true);
+          yield onBook();
+          setIsBooking(false);
+        });
+        if (booking && booking.confirmed) {
+          const apt = booking.appointment;
+          const colors2 = SERVICE_COLORS[apt.service] || {};
+          return React4.createElement("div", null, React4.createElement(SectionHeading, { theme }, "Booking Confirmed"), React4.createElement(SuccessBanner, { theme }, React4.createElement(SuccessTitle, { theme }, "Appointment booked successfully"), React4.createElement(SuccessDetail, { theme }, apt.treatment, " with ", apt.provider), React4.createElement(SuccessDetail, { theme }, formatDate(apt.date), " at ", formatTime(apt.time)), React4.createElement(SuccessDetail, { theme }, apt.clinic, " • ", apt.regionName), React4.createElement(SuccessDetail, { theme }, React4.createElement(
+            SlotServiceBadge,
+            {
+              bgColor: colors2.bg,
+              textColor: colors2.text,
+              borderColor: colors2.border
+            },
+            apt.serviceName
+          )), React4.createElement(SuccessRef, { theme }, "Ref: ", apt.id.toUpperCase())), React4.createElement(Divider, { theme, style: { margin: "10px 0" } }), React4.createElement(Alert, { type: "success" }, React4.createElement(Alert.Title, null, "Internal note added"), React4.createElement(Alert.Paragraph, null, "Appointment details have been posted as an internal note on this ticket.")), React4.createElement(Divider, { theme, style: { margin: "10px 0" } }), React4.createElement(Button, { isStretched: true, size: "small", onClick: onCancel }, "Book another appointment"));
+        }
+        const colors = SERVICE_COLORS[selectedSlot.service] || {};
+        return React4.createElement("div", null, React4.createElement(StepIndicator, null, React4.createElement(StepBack, { theme, onClick: onCancel, "aria-label": "Back to search" }, "← Back"), React4.createElement(StepLabel, { theme }, "/ Confirm Booking")), React4.createElement(SectionHeading, { theme }, "Confirm Booking"), bookingError && React4.createElement(Alert, { type: "error", style: { marginBottom: 10 } }, React4.createElement(Alert.Title, null, "Booking failed"), React4.createElement(Alert.Paragraph, null, bookingError)), React4.createElement(SlotCard, { theme, isSelected: true, isStatic: true, serviceColor: colors, style: { marginBottom: 10 } }, React4.createElement(SlotHeader, { theme }, React4.createElement(SlotTitle, { theme }, selectedSlot.treatment), React4.createElement(
+          SlotServiceBadge,
+          {
+            bgColor: colors.bg,
+            textColor: colors.text,
+            borderColor: colors.border
+          },
+          selectedSlot.serviceName
+        )), React4.createElement(SlotDateTime, { theme }, formatDate(selectedSlot.date), " • ", formatTime(selectedSlot.time)), React4.createElement(SlotMeta, { theme }, selectedSlot.provider, " • ", selectedSlot.specialty), React4.createElement(SlotMeta, { theme }, selectedSlot.clinic, " • ", selectedSlot.regionName), React4.createElement(SlotBadgeRow, null, React4.createElement(SlotDurationBadge, { theme }, selectedSlot.duration, " min"))), React4.createElement(PatientSection, { theme, style: { marginBottom: 10 } }, React4.createElement(PatientRow, { theme }, React4.createElement(PatientLabel, { theme }, "Patient"), React4.createElement(PatientValue, { theme }, requester.name || "Unknown")), React4.createElement(PatientRow, { theme }, React4.createElement(PatientLabel, { theme }, "Email"), React4.createElement(PatientValue, { theme }, requester.email || "N/A"))), React4.createElement(Divider, { theme }), React4.createElement(ButtonRow, { style: { marginTop: 10 } }, React4.createElement(Button, { size: "small", onClick: onCancel, isStretched: true, disabled: isBooking }, "Cancel"), React4.createElement(
+          Button,
+          {
+            isPrimary: true,
+            size: "small",
+            onClick: handleConfirm,
+            isStretched: true,
+            disabled: isBooking
+          },
+          isBooking ? "Booking..." : "Confirm Booking"
+        )));
+      }
+
+      // vfs:App.jsx
+      var VIEWS = {
+        SEARCH: "search",
+        CONFIRM: "confirm"
+      };
+      var App = () => {
+        const [view, setView] = useState3(VIEWS.SEARCH);
+        const [service, setService] = useState3("all");
+        const [region, setRegion] = useState3("all");
+        const [searchTerm, setSearchTerm] = useState3("");
+        const [selectedSlot, setSelectedSlot] = useState3(null);
+        const [requester, setRequester] = useState3({ name: "", email: "", phone: "" });
+        const [booking, setBooking] = useState3(null);
+        const [bookingError, setBookingError] = useState3(null);
+        const [loading, setLoading] = useState3(true);
+        const slots = filterAppointments({ service, region, searchTerm });
+        useEffect(() => {
+          const loadRequester = () => __async(void 0, null, function* () {
+            try {
+              const data = yield window.zafClient.get("ticket.requester");
+              const r = data["ticket.requester"] || {};
+              setRequester({
+                name: r.name || "",
+                email: r.email || "",
+                phone: r.phone || ""
+              });
+            } catch (err) {
+              setRequester({ name: "", email: "", phone: "" });
+            } finally {
+              setLoading(false);
+            }
+          });
+          loadRequester();
+          window.zafClient.on("ticket.requester.name.changed", () => __async(void 0, null, function* () {
+            try {
+              const data = yield window.zafClient.get("ticket.requester");
+              const r = data["ticket.requester"] || {};
+              setRequester((prev) => __spreadProps(__spreadValues({}, prev), { name: r.name || prev.name }));
+            } catch (_) {
+            }
+          }));
+        }, []);
+        const handleSelectSlot = (slot) => {
+          setSelectedSlot(slot);
+          setBookingError(null);
+        };
+        const handleProceedToConfirm = () => {
+          if (!selectedSlot) return;
+          setView(VIEWS.CONFIRM);
+        };
+        const handleBook = () => __async(void 0, null, function* () {
+          setBookingError(null);
+          try {
+            const ticketData = yield window.zafClient.get("ticket.id");
+            const ticketId = ticketData["ticket.id"];
+            const noteBody = buildInternalNote(selectedSlot, requester);
+            yield window.zafClient.request({
+              url: `/api/v2/tickets/${ticketId}.json`,
+              type: "PUT",
+              contentType: "application/json",
+              data: JSON.stringify({
+                ticket: {
+                  comment: {
+                    body: noteBody,
+                    public: false
+                  }
+                }
+              })
+            });
+            setBooking({ confirmed: true, appointment: selectedSlot });
+          } catch (err) {
+            const msg = err && err.responseJSON ? JSON.stringify(err.responseJSON) : err && err.message ? err.message : JSON.stringify(err);
+            setBookingError("Failed to post internal note: " + msg);
+          }
+        });
+        const handleReset = () => {
+          setView(VIEWS.SEARCH);
+          setSelectedSlot(null);
+          setBooking(null);
+          setBookingError(null);
+        };
+        return React5.createElement(Container, null, view === VIEWS.SEARCH && React5.createElement(React5.Fragment, null, React5.createElement(PatientDetails, { requester, loading }), React5.createElement(Divider, null), React5.createElement(
+          FilterPanel,
+          {
+            service,
+            region,
+            searchTerm,
+            onServiceChange: setService,
+            onRegionChange: setRegion,
+            onSearchChange: setSearchTerm
+          }
+        ), React5.createElement(
+          AppointmentSlots,
+          {
+            slots,
+            selectedSlot,
+            onSelectSlot: handleSelectSlot,
+            loading
+          }
+        ), selectedSlot && React5.createElement(StickyBookBar, null, React5.createElement(Button2, { isPrimary: true, isStretched: true, size: "small", onClick: handleProceedToConfirm }, "Book Selected Slot: ", selectedSlot.treatment))), view === VIEWS.CONFIRM && React5.createElement(
+          BookingConfirmation,
+          {
+            selectedSlot,
+            requester,
+            onBook: handleBook,
+            onCancel: handleReset,
+            booking,
+            bookingError
+          }
+        ));
+      };
+      var App_default = App;
+
+      // vfs:index.jsx
+      var INITIAL_APP_HEIGHT = "800px";
+      var INITIAL_APP_WIDTH = "100%";
+      var COPY_SUCCESS_TIMEOUT = 2e3;
+      var queryParams = new URLSearchParams(location.search);
+      var colorScheme = queryParams.get("colorScheme");
+      var AppWrapper = styled2.div`
+        background-color: ${(p) => getColor2({ theme: p.theme, variable: "background.default" })};
+        min-height: 100vh;
+      `;
+      var ErrorContainer = styled2.div`
+        font-size: 16px;
+        display: grid;
+        height: 100vh;
+        width: 100vw;
+        place-content: center;
+        padding: 20px;
+        text-align: center;
+      `;
+      var ErrorTitle = styled2.h4`
+        margin-bottom: 8px;
+        color: #d93f4c;
+      `;
+      var ErrorMessage = styled2.p`
+        margin-bottom: 16px;
+        color: #49545c;
+        max-width: 500px;
+      `;
+      var ErrorPre = styled2.pre`
+        background: #f8f9f9;
+        padding: 16px;
+        border-radius: 4px;
+        max-width: 600px;
+        overflow: auto;
+        text-align: left;
+        white-space: pre-wrap;
+      `;
+      var CopyButton = styled2.button`
+        margin-top: 16px;
+        padding: 8px 16px;
+        border: 1px solid #c1c3c5;
+        border-radius: 4px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+
+        &:hover {
+          background: #f8f9f9;
+          border-color: #68737d;
+        }
+      `;
+      var CopiedText = styled2.span`
+        color: #1f73b7;
+      `;
+      var IconText = styled2.span`
+        font-size: 14px;
+      `;
+      var ErrorBoundary = class extends React6.Component {
+        constructor(props) {
+          super(props);
+          __publicField(this, "copyErrorToClipboard", () => {
+            var _a;
+            const errorText = ((_a = this.state.error) == null ? void 0 : _a.toString()) || "Unknown error";
+            navigator.clipboard.writeText(errorText);
+            this.setState({ copied: true });
+            setTimeout(() => {
+              this.setState({ copied: false });
+            }, COPY_SUCCESS_TIMEOUT);
+          });
+          this.state = {
+            hasError: false,
+            error: null,
+            copied: false
+          };
+        }
+        static getDerivedStateFromError(error) {
+          return { hasError: true, error };
+        }
+        componentDidCatch(error, errorInfo) {
+          window.parent.postMessage({
+            type: "iframe-error",
+            error: error.toString(),
+            errorInfo: JSON.stringify(errorInfo)
+          }, "*");
+        }
+        render() {
+          var _a;
+          if (this.state.hasError) {
+            return React6.createElement(ErrorContainer, null, React6.createElement("div", null, React6.createElement(ErrorTitle, null, "An error occurred in your application"), React6.createElement(ErrorMessage, null, "To resolve this issue, please copy the error message below and paste it back into the app builder. App Builder will automatically attempt to fix this issue."), React6.createElement(ErrorPre, null, (_a = this.state.error) == null ? void 0 : _a.toString()), React6.createElement(
+              CopyButton,
+              {
+                onClick: this.copyErrorToClipboard,
+                title: "Click to copy error message"
+              },
+              this.state.copied ? React6.createElement(React6.Fragment, null, React6.createElement(CopiedText, null, "Copied!"), React6.createElement(IconText, null, "✓")) : React6.createElement(React6.Fragment, null, "Copy Error", React6.createElement(IconText, null, "📋"))
+            )));
+          }
+          return this.props.children;
+        }
+      };
+      var Entry = () => {
+        const [base, setBase] = useState4(colorScheme || "light");
+        useEffect2(() => {
+          window.zafClient.invoke("resize", { height: INITIAL_APP_HEIGHT, width: INITIAL_APP_WIDTH });
+          const resizeToContent = () => {
+            const height = document.body.scrollHeight;
+            if (height > 0) {
+              window.zafClient.invoke("resize", { height: height + "px", width: INITIAL_APP_WIDTH });
+            }
+          };
+          const observer = new ResizeObserver(resizeToContent);
+          observer.observe(document.body);
+          const client = window.zafClient;
+          client.on("colorScheme.changed", (colorScheme2) => setBase(colorScheme2));
+          return () => observer.disconnect();
+        }, []);
+        const themeObject = __spreadProps(__spreadValues({}, DEFAULT_THEME), {
+          colors: __spreadProps(__spreadValues({}, DEFAULT_THEME.colors), { base })
+        });
+        return React6.createElement(ErrorBoundary, null, React6.createElement(ThemeProvider, { theme: themeObject }, React6.createElement(AppWrapper, null, React6.createElement(App_default, null))));
+      };
+      try {
+        createRoot(document.getElementById("root")).render(React6.createElement(Entry, null));
+      } catch (error) {
+        console.log({ error });
+        window.parent.postMessage({
+          type: "iframe-error",
+          error: error.toString()
+        }, "*");
+      }
+      var index_default = Entry;
+      export {
+        index_default as default
+      };
+    </script>
+  </body>
+</html>
