@@ -1,3 +1,5 @@
+Created by Chris Harms
+
 # Patient Appointment Booking App
 
 A Zendesk ticket sidebar application that enables support agents to book medical appointments for patients calling in. Agents can search for specific treatments, filter by service type and region, and automatically populate bookings with ticket requester details.
