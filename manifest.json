@@ -1,0 +1,24 @@
+{
+  "name": "Patient Appointment Booking",
+  "author": {
+    "name": "Chris Harms",
+    "email": "christopher.harms@zendesk.com"
+  },
+  "defaultLocale": "en",
+  "location": {
+    "support": {
+      "ticket_sidebar": {
+        "url": "assets/index.html",
+        "flexible": true
+      },
+      "new_ticket_sidebar": {
+        "url": "assets/index.html",
+        "flexible": true
+      }
+    }
+  },
+  "version": "1.0",
+  "frameworkVersion": "2.0",
+  "domainWhitelist": [],
+  "private": true
+}
